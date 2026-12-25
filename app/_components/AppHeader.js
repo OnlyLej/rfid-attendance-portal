@@ -23,7 +23,8 @@ const PAGE_TITLES = {
   '/child-profile':'childProfile',
   '/calendar':     'calendar',
   '/progress':     'progress',
-  '/parent-alerts': 'nav.parentAlerts',
+  '/parent-alerts':'nav.parentAlerts',
+  '/users':        'nav.users',
 };
 
 function getGreeting(t) {
