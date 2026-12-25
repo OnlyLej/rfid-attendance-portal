@@ -6,6 +6,7 @@ import { useApp } from '../../_lib/AppContext';
 import { useIsMobile, useDarkMode, useSidebarCollapse } from '../../_lib/usePageLayout';
 import PageShell from '../../_components/PageShell';
 import { Card, EmptyState, Skeleton } from '../../_components/ui';
+import DeleteData from '../../_components/DeleteData';
 
 const BLANK = { username: '', fullName: '', password: '', userType: 'parent', studentIds: [], assignedClasses: [] };
 
@@ -23,7 +24,8 @@ function UsersAdmin() {
   const [darkMode, toggleTheme] = useDarkMode();
   const [sidebarCollapsed, toggleSidebar] = useSidebarCollapse();
 
-  const [data, setData] = useState({ users: [], students: [], classes: [] });
+  const [data, setData] = useState({ users: [], students: [], classes: [], messengers: [] });
+  const [tab, setTab] = useState('users');
   const [form, setForm] = useState(null); // null = closed
   const [isNew, setIsNew] = useState(true);
   const [search, setSearch] = useState('');
@@ -115,11 +117,20 @@ function UsersAdmin() {
     >
       <div className="flex items-center justify-between gap-3 mb-4">
         <h1 className={`text-xl font-black ${text}`}>Users</h1>
-        <button onClick={() => open(null)} className={`${button} bg-sky-500`}>New user</button>
+        {tab === 'users' && <button onClick={() => open(null)} className={`${button} bg-sky-500`}>New user</button>}
+      </div>
+      <div className="flex gap-2 mb-4">
+        <button onClick={() => setTab('users')} className={chip(tab === 'users')}>Accounts</button>
+        <button onClick={() => { setForm(null); setTab('delete'); }} className={chip(tab === 'delete')}>Delete data</button>
       </div>
       {error && <p className="mb-3 text-sm font-semibold text-rose-500">{error}</p>}
 
-      {form && (
+      {tab === 'delete' && (
+        <DeleteData data={data} darkMode={darkMode} input={input} chip={chip} saving={saving}
+          onDelete={(type, id) => send({ action: 'portalDeleteData', type, id })} />
+      )}
+
+      {tab === 'users' && form && (
         <Card darkMode={darkMode} className="p-4 mb-4">
           <form onSubmit={submit} className="space-y-3">
             <p className={`text-sm font-black ${text}`}>{isNew ? 'New user' : `Edit ${form.username}`}</p>
@@ -178,6 +189,7 @@ function UsersAdmin() {
         </Card>
       )}
 
+      {tab === 'users' && (<>
       <input className={`${input} max-w-sm mb-3`} placeholder="Search users" value={search} onChange={e => setSearch(e.target.value)} />
 
       {loading && !data.users.length ? (
@@ -204,6 +216,7 @@ function UsersAdmin() {
           ))}
         </div>
       )}
+      </>)}
     </PageShell>
   );
 }
