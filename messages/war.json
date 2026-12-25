@@ -49,7 +49,8 @@
     "progress": "Progreso",
     "menu": "Menu",
     "account": "Account",
-    "signOut": "Mag-sign Out"
+    "signOut": "Mag-sign Out", 
+    "parentAlerts": "Parent Alerts"
   },
   "auth": {
     "loginTitle": "Mag-sign In ha Portal",
