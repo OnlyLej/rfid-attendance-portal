@@ -2,8 +2,7 @@ import { AppProvider } from '../_lib/AppContext';
 import ClientProviders from '../_components/ClientProviders';
 import '../globals.css';
 import '../odometer-custom.css';
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import CookieConsent from '../_components/CookieConsent';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -21,8 +20,7 @@ export default async function LocaleLayout({ children, params }) {
       <NextIntlClientProvider messages={messages}>
         <AppProvider>
           <ClientProviders>{children}</ClientProviders>
-          <Analytics />
-          <SpeedInsights />
+          <CookieConsent />
         </AppProvider>
       </NextIntlClientProvider>
     </>
