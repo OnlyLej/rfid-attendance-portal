@@ -1,3 +1,5 @@
+import LegalLinks from './LegalLinks';
+
 export default function LegalPage({ title, updated, sections }) {
   return (
     <main className="min-h-screen bg-white text-gray-800 px-5 py-10">
@@ -13,6 +15,7 @@ export default function LegalPage({ title, updated, sections }) {
           </section>
         ))}
       </article>
+      <footer className="mt-10 text-gray-400"><LegalLinks /></footer>
     </main>
   );
 }
