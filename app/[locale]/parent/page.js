@@ -8,6 +8,7 @@ import AppSidebar from '../../_components/AppSidebar';
 import ParentLogsTab from '../../_components/ParentLogsTab';
 import ExcelJS from 'exceljs';
 import { normalizeId, getPhTodayStr } from '../../_lib/data';
+import LegalLinks from '../../_components/LegalLinks';
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(false);
@@ -162,6 +163,7 @@ export default function ParentPage() {
             />
           </div>
         </main>
+        <footer className={`px-4 py-6 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}><LegalLinks /></footer>
         </div>
         <PageStyles />
       </div>
