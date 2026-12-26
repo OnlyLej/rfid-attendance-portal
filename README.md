@@ -41,11 +41,11 @@ Real-time school attendance dashboard for Philippine schools, part of the **RIDA
 
 | Repo | What it does |
 |---|---|
-| 🖥️ **rfid-attendance-portal** (you are here) | Web dashboard for teachers and parents |
-| 🔌 [![PCB](https://img.shields.io/badge/repo-PCB-16a34a?style=for-the-badge&logo=kicad&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-pcb) | PCB for the RFID attendance hardware |
-| 📟 [![ESP32](https://img.shields.io/badge/repo-ESP32-e7352c?style=for-the-badge&logo=espressif&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-esp) | ESP32 firmware |
-| 💬 [![Messenger Bot](https://img.shields.io/badge/repo-Messenger_Bot-f38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-cf-workers) | Facebook Messenger bot on Cloudflare Workers |
-| 📜 [![Apps Script](https://img.shields.io/badge/repo-Apps_Script-4285F4?style=for-the-badge&logo=googleappsscript&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-gs) | Google Apps Script API |
+| **rfid-attendance-portal** (you are here) | Web dashboard for teachers and parents |
+| [![PCB](https://img.shields.io/badge/repo-PCB-16a34a?style=for-the-badge&logo=kicad&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-pcb) | PCB for the RFID attendance hardware |
+| [![ESP32](https://img.shields.io/badge/repo-ESP32-e7352c?style=for-the-badge&logo=espressif&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-esp) | ESP32 firmware |
+| [![Messenger Bot](https://img.shields.io/badge/repo-Messenger_Bot-f38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-cf-workers) | Facebook Messenger bot on Cloudflare Workers |
+| [![Apps Script](https://img.shields.io/badge/repo-Apps_Script-4285F4?style=for-the-badge&logo=googleappsscript&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-gs) | Google Apps Script API |
 
 ```mermaid
 flowchart LR
