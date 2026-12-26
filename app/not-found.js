@@ -221,6 +221,9 @@ export default function NotFound() {
               <Link href="/" className={`text-sm font-medium transition-colors ${darkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>
                 Home
               </Link>
+              {[['/tos', 'Terms'], ['/privacy', 'Privacy'], ['/cookies', 'Cookies']].map(([href, label]) => (
+                <Link key={href} href={href} className={`text-sm font-medium transition-colors ${darkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-900'}`}>{label}</Link>
+              ))}
             </div>
           </div>
         </div>
