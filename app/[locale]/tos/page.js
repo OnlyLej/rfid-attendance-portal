@@ -1,7 +1,6 @@
 import LegalPage from '../../_components/LegalPage';
 
-// TODO: fill in before publishing
-const CONTACT = '[school contact email]';
+const CONTACT = 'lejel@lejel.xyz';
 
 export const metadata = { title: 'Terms of Service' };
 
@@ -24,6 +23,10 @@ export default function TermsPage() {
           'Alerts can be delayed or missed because of internet, device, or third-party service problems.',
           'A missing or received alert is not proof of where a child is and is not a safety service.',
           'If you are worried about your child, contact the school directly.',
+        ]],
+        ['Privacy and cookies', [
+          'Signing in or using the alerts means you agree to these terms and have read the Privacy Policy.',
+          'Optional cookies are used only if you choose "Accept all". See the Cookie Policy.',
         ]],
         ['Stopping', [
           'You can disconnect a student or stop all alerts in Messenger at any time.',

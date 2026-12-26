@@ -1,4 +1,5 @@
 'use client';
+import { getConsent } from './consent';
 
 import { useState, useCallback } from 'react';
 
@@ -32,6 +33,11 @@ export const detectTimezone = async () => {
 
   timezonePromise = (async () => {
     try {
+      // The IP lookup is optional and needs cookie consent
+      if (getConsent() !== 'all') {
+        timezonePromise = null;
+        return Intl.DateTimeFormat().resolvedOptions().timeZone;
+      }
       const response = await fetch('https://ipapi.co/json/');
       const data = await response.json();
       const timezone = data.timezone;
