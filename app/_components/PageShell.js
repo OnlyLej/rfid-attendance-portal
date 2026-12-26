@@ -1,6 +1,7 @@
 'use client';
 import AppHeader from './AppHeader';
 import AppSidebar from './AppSidebar';
+import LegalLinks from './LegalLinks';
 import { SIDEBAR_W_EXPANDED, SIDEBAR_W_COLLAPSED } from '../_lib/usePageLayout';
 
 export default function PageShell({
@@ -47,6 +48,7 @@ export default function PageShell({
         <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
           {children}
         </main>
+        <footer className={`px-4 py-6 ${darkMode ? 'text-gray-500' : 'text-gray-400'}`}><LegalLinks /></footer>
       </div>
 
       <style jsx global>{`
