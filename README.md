@@ -1,249 +1,168 @@
+<div align="center">
+
+<img src="app/icon.svg" alt="RFID Attendance Portal icon" width="120" />
+
 # RFID Attendance Portal
 
-A Next.js web dashboard for real-time school attendance tracking powered by a Google Apps Script backend.
+### Tap. Log. Notify.
+
+Real-time school attendance dashboard for Philippine schools, part of the **RIDAP** RFID attendance system.
+
+[![Live Site](https://img.shields.io/badge/live-ridap.qzz.io-0ea5e9?style=for-the-badge)](https://ridap.qzz.io)
+[![Demo](https://img.shields.io/badge/try-demo-22c55e?style=for-the-badge)](https://ridap.qzz.io/en/demo)
+
+[![Build](https://img.shields.io/github/actions/workflow/status/OnlyLej/rfid-attendance-portal/node.js.yml?branch=main&style=for-the-badge&label=Build&logo=githubactions&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-portal/actions/workflows/node.js.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/OnlyLej/rfid-attendance-portal/codeql.yml?branch=main&style=for-the-badge&label=CodeQL&logo=githubactions&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-portal/actions/workflows/codeql.yml)
+[![License](https://img.shields.io/badge/license-MIT-yellow?style=for-the-badge)](LICENSE)
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&style=for-the-badge)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black&style=for-the-badge)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss&logoColor=white&style=for-the-badge)
+![Apps Script](https://img.shields.io/badge/Google-Apps%20Script-4285F4?logo=googleappsscript&logoColor=white&style=for-the-badge)
+![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?logo=vercel&style=for-the-badge)
+![Languages](https://img.shields.io/badge/languages-8-8b5cf6?style=for-the-badge)
+
+![Stars](https://img.shields.io/github/stars/OnlyLej/rfid-attendance-portal?style=for-the-badge)
+![Forks](https://img.shields.io/github/forks/OnlyLej/rfid-attendance-portal?style=for-the-badge)
+![Issues](https://img.shields.io/github/issues/OnlyLej/rfid-attendance-portal?style=for-the-badge)
+![Last commit](https://img.shields.io/github/last-commit/OnlyLej/rfid-attendance-portal?style=for-the-badge)
+
+</div>
+
+> [!WARNING]
+> This system handles **students' personal data**. Before real-world use, get consent from parents or guardians and comply with the **Data Privacy Act of 2012 (RA 10173)**.
+
+> [!CAUTION]
+> **Never commit `.env.local`**, webhook URLs, or your Apps Script deployment URL.
 
 ---
 
-## Environment Setup
+## 🧩 The Ecosystem
 
-1. Copy the example environment file:
+| Repo | What it does |
+|---|---|
+| **rfid-attendance-portal** (you are here) | Web dashboard for teachers and parents |
+| [![PCB](https://img.shields.io/badge/repo-PCB-16a34a?style=for-the-badge&logo=kicad&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-pcb) | PCB for the RFID attendance hardware |
+| [![ESP32](https://img.shields.io/badge/repo-ESP32-e7352c?style=for-the-badge&logo=espressif&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-esp) | ESP32 firmware |
+| [![Messenger Bot](https://img.shields.io/badge/repo-Messenger_Bot-f38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-cf-workers) | Facebook Messenger bot on Cloudflare Workers |
+| [![Apps Script](https://img.shields.io/badge/repo-Apps_Script-4285F4?style=for-the-badge&logo=googleappsscript&logoColor=white)](https://github.com/OnlyLej/rfid-attendance-gs) | Google Apps Script API |
+
+```mermaid
+flowchart LR
+    PCB["🔌 PCB"] --- ESP["📟 ESP32"]
+    ESP -->|tap logs| GS["📜 Apps Script API"]
+    GS <--> WEB["🖥️ Web Portal"]
+    GS <--> BOT["💬 Messenger Bot"]
+    WEB --> USERS(["👩‍🏫 Teachers / Parents"])
+    BOT --> FB(["📱 Messenger users"])
+```
+
+---
+
+## ✨ Features
+
+**👩‍🏫 Teacher / Admin**
+- Live stats, weekly and monthly charts, class comparisons
+- Classroom monitor with per-class student status cards
+- Filterable attendance logs with Excel export
+
+**👨‍👩‍👧 Parent**
+- Attendance history for their linked child only
+- Attendance rate, record counts, and Excel export
+
+**🌏 Languages:** English, Tagalog, Cebuano, Ilocano, Hiligaynon, Waray, Kapampangan, Bikol
+
+---
+
+## 🚀 Quick Start
+
+Requires Node.js 22.
+
 ```bash
+git clone https://github.com/OnlyLej/rfid-attendance-portal.git
+cd rfid-attendance-portal
+npm install
 cp .env.example .env.local
+npm run dev
 ```
 
-2. Edit `.env.local` with the following environment variables:
-```env
-ERROR_REPORT_TOKEN=your_error_report_token
-NEXT_PUBLIC_ERROR_REPORT_TOKEN=your_public_error_report_token
-DISCORD_WEBHOOK_URL=your_discord_webhook_url
-GOOGLE_APPS_SCRIPT_URL=https://script.google.com/macros/s/YOUR_DEPLOYMENT_ID/exec
-```
+Open `http://localhost:3000`.
 
-**Required variables:**
-- `GOOGLE_APPS_SCRIPT_URL`: Your Google Apps Script deployment URL (required for API functionality)
+### Environment Variables
 
-**Optional variables:**
-- `ERROR_REPORT_TOKEN`: Token for error reporting service
-- `NEXT_PUBLIC_ERROR_REPORT_TOKEN`: Public token for client-side error reporting
-- `DISCORD_WEBHOOK_URL`: Discord webhook for error notifications
+| Variable | Required | Purpose |
+|---|:---:|---|
+| `GOOGLE_APPS_SCRIPT_URL` | ✅ | Apps Script deployment URL |
+| `DISCORD_WEBHOOK_URL` | ➖ | Error notifications |
+| `ERROR_REPORT_TOKEN` | ➖ | Server token for `/api/log-error` |
+| `NEXT_PUBLIC_ERROR_REPORT_TOKEN` | ➖ | Client copy of the same token |
+
+> [!IMPORTANT]
+> Anything prefixed `NEXT_PUBLIC_` is visible in the browser. Don't reuse that token anywhere else.
+
+**Maintenance mode:** set `maintenanceMode` to `true` in Vercel Edge Config.
 
 ---
 
-## Test API
+## 🧪 Mock API
 
-A mock API is available for testing.
-
-**Base URL:** `https://rfid-mock-api.lejematienzo.workers.dev`
-
-To use it, set your `GOOGLE_APPS_SCRIPT_URL` in `.env.local` to the mock API URL:
+No backend yet? Point the portal at the mock:
 
 ```env
 GOOGLE_APPS_SCRIPT_URL=https://rfid-mock-api.lejematienzo.workers.dev
 ```
-
-### Test Credentials
 
 | Username | Password | Role |
 |---|---|---|
 | `teacher1` | `test123` | Teacher |
 | `parent1` | `test123` | Parent |
 
-### Available Endpoints
-
-**Login:**
-```
-POST /
-Body: { "username": "teacher1", "password": "test123" }
-```
-
-**Dashboard Stats:**
-```
-GET /?action=getDashboardStats&sessionToken=mock-token
-```
-
-**Classes:**
-```
-GET /?action=getClasses&sessionToken=mock-token
-```
-
-> ⚠️ The test API returns static mock data only. It does not persist any changes.
+> [!NOTE]
+> The mock returns static data and saves nothing.
 
 ---
 
-## API Routes
+## 🔗 API Routes
 
-### `POST /api/auth`
-
-Authenticates a user against Google Apps Script and returns a session token.
-
-**Request body:**
-```json
-{
-  "username": "teacher01",
-  "password": "yourpassword"
-}
-```
-
-**Success `200`:**
-```json
-{
-  "success": true,
-  "sessionToken": "abc123...",
-  "userType": "teacher",
-  "fullName": "Juan dela Cruz",
-  "username": "teacher01"
-}
-```
-
-**Failure `401`:**
-```json
-{
-  "success": false,
-  "message": "Invalid credentials"
-}
-```
-
----
-
-### `GET /api/proxy`
-
-Forwards authenticated requests to Google Apps Script.
-
-**Required header:**
-```
-X-Session-Token: abc123...
-```
-
-**Query parameters:**
-
-| Parameter | Required | Description |
+| Route | Method | Description |
 |---|---|---|
-| `action` | ✅ | function to call (see actions below) |
-| `sessionToken` | ✅ession token from login |
-| `startDate` | ➖ | Filt— `yyyy-MM-dd` |
-| `endDate` | ➖date — `yyyy-MM-dd` |
+| `/api/auth` | `POST` | Log in with `username` and `password`, returns `sessionToken` |
+| `/api/proxy` | `GET` / `POST` | Forwards requests to Apps Script |
+| `/api/log-error` | `POST` | Rate-limited error reports to Discord |
+
+Send the token in the `X-Session-Token` header. Only `getPublicLiveStats` and `logout` skip it.
+
+```http
+GET /api/proxy?action=getDashboardStats&startDate=2026-01-01&endDate=2026-01-31
+X-Session-Token: <token>
+```
+
+| Action | Returns |
+|---|---|
+| `getDashboardStats` | Students, logs, and stats for a date range |
+| `getClasses` | Class and section names |
+| `getPublicLiveStats` | Public live stats |
 
 ---
 
-## 📋 Available Actions
+## 🔐 Sessions and Time
 
-Pass as the `action` query parameter to `/api/proxy`.
-
----
-
-### `getDashboardStats`
-
-Returns students, attendance logs, and computed stats for a date range.
-
-```
-GET /api/proxy?action=getDashboardStats&sessionToken=abc123&startDate=2025-01-01&endDate=2025-02-21
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "students": [
-    { "studentId": "2024-001", "name": "Maria Santos", "class": "Grade 6 - Rizal" }
-  ],
-  "logs": [
-    {
-      "timestamp": "2025-02-21 08:14:00",
-      "studentId": "2024-001",
-      "name": "Maria Santos",
-      "class": "Grade 6 - Rizal",
-      "status": "IN"
-    }
-  ],
-  "stats": {
-    "totalStudents": 124,
-    "presentToday": 108,
-    "absentToday": 16,
-    "attendanceRate": 87
-  }
-}
-```
-
----
-
-### `getClasses`
-
-Returns a list of all class/section names.
-
-```
-GET /api/proxy?action=getClasses&sessionToken=abc123
-```
-
-**Response:**
-```json
-{
-  "success": true,
-  "classes": ["Grade 6 - Rizal", "Grade 6 - Bonifacio", "Grade 5 - Luna"]
-}
-```
-
----
-
-##w Authentication Works
-
-```
-1. Client POSTs credentials  →  /api/auth
-2. /api/auth forwards        →  Google Apps Script (GAS validates, creates token)
-3. Token returned            →  stored in client sessionStorage
-4. Client sends token in X-Session-Token header on every request
-5. /api/proxy forwards       →  GAS (validates token before returning data)
-6. Token expires after 30 minutes of inactivity
-```
-
-The session token is created and validated entirely by Google Apps Script. The Next.js proxy never generates or stores tokens — it only checks that one exists before forwarding.
-
----
-
-## Timestamp Format
-
-All timestamps from the API are Philippine Standard Time (UTC+8), formatted as:
-
-```
-"2025-02-21 08:14:00"
-```
-
-No UTC offset is included. The portal handles this by appending `+08:00` at parse time.
-
----
-
-## 👤 User Roles
-
-### Teacher / Admin
-- Dashboard with live stats, weekly/monthly charts, and class comparisons
-- Classroom monitor with expandable per-class student status cards
-- Full attendance log with filters, date range, and Excel export
-
-### Parent
-- Attendance history for their linked child only
-- Today's log count, total records, and attendance rate
-- Exportable to Excel
-
----
-
-## 🔐 Authentication
-
-- Credentials are validated via `/api/auth`, which returns a signed session token
-- The token is stored in `sessionStorage` (cleared on tab close)
-- All data requests are proxied through `/api/proxy` — the GAS backend URL is never exposed to the browser
+- Tokens are created and validated by Apps Script, and kept in `sessionStorage`
 - Sessions expire after **30 minutes of inactivity**
+- Backend timestamps are Philippine Time (UTC+8), e.g. `2026-01-15 07:14:00`
+- Late cutoff is **7:00 AM PHT** (`LATE_HOUR` in `app/_lib/data.js`)
+- With full cookie consent, display timezone comes from `ipapi.co` (cached 24h); otherwise from the browser
 
 ---
 
-## Timezone
+## 📄 License
 
-The portal automatically detects your timezone from your IP address and displays all times accordingly. This means:
+[MIT](LICENSE) © 2026 Lej
 
-- **Display times** (timestamps, day names, dates) are shown in your detected timezone
-- **Business logic** (late calculations, date comparisons) remains tied to Philippine Standard Time (UTC+8)
-- **VPN support**: When using a VPN, times will display according to your VPN location
+<div align="center">
 
-**How it works:**
-1. On app load, the portal calls `ipapi.co` to detect timezone from your IP
-2. The detected timezone is cached in localStorage for 24 hours to avoid repeated API calls
-3. If the API fails, it falls back to your browser's timezone setting
-4. All timestamps from the backend are Philippine Standard Time (UTC+8), formatted as `"2025-02-21 08:14:00"`
+**Built with ❤️ in the Philippines**
+
+⭐ Star the repos if they help you!
+
+</div>
