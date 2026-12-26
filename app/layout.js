@@ -6,6 +6,7 @@ export const metadata = {
   description: "RFID Attendance Portal is a real-time attendance management system for Philippine schools. Teachers get live dashboards, classroom monitoring, and Excel export. Parents can track their child's daily attendance through a dedicated parent portal.",
   keywords: ['attendance', 'RFID', 'school', 'Philippines', 'dashboard', 'parent portal'],
   authors: [{ name: 'RFID Attendance Portal' }],
+  other: { 'google-adsense-account': 'ca-pub-1108552040171612' },
   verification: {
     google: 'bwU531pILK45GW9ojO9_GsjUBfbZCuiwO6xYAW_dXsE',
   },
@@ -76,8 +77,6 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html suppressHydrationWarning>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1108552040171612"
-     crossorigin="anonymous"></script>
       <body suppressHydrationWarning>
         {children}
       </body>
