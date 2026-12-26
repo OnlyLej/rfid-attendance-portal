@@ -8,7 +8,7 @@ import {
   RadioTower, User, CalendarDays,
   GraduationCap, ClipboardList, TrendingUp,
   LogOut, PanelLeftClose, PanelLeftOpen,
-  AlertTriangle, Home,
+  AlertTriangle, Home, BellRing, UsersRound,
 } from 'lucide-react';
 import { useApp } from '../_lib/AppContext';
 import { useState, Suspense } from 'react';
@@ -24,6 +24,17 @@ const TEACHER_SECTIONS = {
     { id: 'logs',       labelKey: 'logs',        icon: ClipboardList,   color: '#0ea5e9', href: '/logs',       matchExact: false },
     { id: 'reports',    labelKey: 'reports',     icon: BarChart3,       color: '#0ea5e9', href: '/reports',    matchExact: false },
     { id: 'alerts',     labelKey: 'alerts',      icon: AlertTriangle,   color: '#0ea5e9', href: '/alerts',     matchExact: false },
+    { id: 'parent-alerts', labelKey: 'parentAlerts', icon: BellRing,  color: '#0ea5e9', href: '/parent-alerts', matchExact: false },
+  ],
+  system: [
+    { id: 'signout', labelKey: 'signOut', icon: LogOut, color: '#f43f5e', href: '#signout', isSignOut: true },
+  ],
+};
+
+const ADMIN_SECTIONS = {
+  main: [
+    { id: 'users', labelKey: 'users', icon: UsersRound, color: '#0ea5e9', href: '/users', matchExact: false },
+    { id: 'parent-alerts', labelKey: 'parentAlerts', icon: BellRing,  color: '#0ea5e9', href: '/parent-alerts', matchExact: false },
   ],
   system: [
     { id: 'signout', labelKey: 'signOut', icon: LogOut, color: '#f43f5e', href: '#signout', isSignOut: true },
@@ -197,7 +208,7 @@ function SidebarInner({ darkMode, collapsed, onToggleCollapse, isMobile, mobileO
   // Check if we're in demo mode
   const isDemoMode = typeof sessionStorage !== 'undefined' && sessionStorage.getItem('isDemoMode') === 'true';
 
-  const tree        = isDemoMode ? DEMO_SECTIONS : (userType === 'teacher' ? TEACHER_SECTIONS : PARENT_SECTIONS);
+  const tree        = isDemoMode ? DEMO_SECTIONS : (userType === 'admin' ? ADMIN_SECTIONS : userType === 'teacher' ? TEACHER_SECTIONS : PARENT_SECTIONS);
   const mainItems   = tree.main;
   const systemItems = tree.system;
   const isCollapsed = isMobile ? false : collapsed;

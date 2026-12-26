@@ -37,6 +37,8 @@
     "evening": "Maayong gab-i"
   },
   "nav": {
+    "users": "Users",
+    "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",
     "classroom": "Klase",
     "students": "Mga Estudyante",

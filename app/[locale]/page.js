@@ -35,6 +35,7 @@ export default function Home() {
     
     if (userType === 'teacher') router.replace(`/${locale}/dashboard`);
     else if (userType === 'parent') router.replace(`/${locale}/parent`);
+    else if (userType === 'admin') router.replace(`/${locale}/parent-alerts`);
   }, [mounted, authenticated, userType, router, locale]);
 
   const handleExitDemo = () => {

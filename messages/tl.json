@@ -37,6 +37,8 @@
     "evening": "Magandang gabi"
   },
   "nav": {
+    "users": "Mga User",
+    "parentAlerts": "Alerto sa Magulang",
     "dashboard": "Dashboard",
     "classroom": "Klase",
     "students": "Mga Estudyante",

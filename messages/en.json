@@ -37,6 +37,8 @@
     "evening": "Good evening"
   },
   "nav": {
+    "users": "Users",
+    "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",
     "classroom": "Classroom",
     "students": "Students",

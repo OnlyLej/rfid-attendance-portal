@@ -37,6 +37,8 @@
     "evening": "Naragsak a rabii"
   },
   "nav": {
+    "users": "Users",
+    "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",
     "classroom": "Klase",
     "students": "Mga Estudyante",

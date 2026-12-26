@@ -249,7 +249,7 @@ export function AppProvider({ children }) {
         setUserInfo(data);
         setLastActivity(Date.now());
         // fetchData will be triggered by the `authenticated` effect above
-        router.push(data.userType === 'teacher' ? '/dashboard' : data.userType === 'parent' ? '/parent' : '/');
+        router.push(data.userType === 'teacher' ? '/dashboard' : data.userType === 'parent' ? '/parent' : data.userType === 'admin' ? '/parent-alerts' : '/');
       } else {
         setError(data.message || 'Invalid credentials');
       }

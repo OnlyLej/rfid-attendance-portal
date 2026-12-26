@@ -37,6 +37,8 @@
     "evening": "Mayap a gabi"
   },
   "nav": {
+    "users": "Users",
+    "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",
     "classroom": "Klase",
     "students": "Mga Estudyante",
