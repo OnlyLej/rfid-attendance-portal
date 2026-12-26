@@ -27,6 +27,7 @@ import {
 import { useApp } from '../_lib/AppContext';
 
 import LanguageSwitcher from './LanguageSwitcher';
+import LegalLinks from './LegalLinks';
 
 
 
@@ -440,6 +441,7 @@ export default function LandingPage() {
   const [dark, setDark] = useState(false);
 
   const [modal, setModal] = useState(false);
+  const [agreed, setAgreed] = useState(false);
 
   const [drawer, setDrawer] = useState(false);
 
@@ -611,7 +613,9 @@ export default function LandingPage() {
 
   const submit = async (e) => {
 
-    e.preventDefault(); setErr(''); setLoading(true);
+    e.preventDefault(); setErr('');
+    if (!agreed) { setErr('Please agree to the Terms of Service and Privacy Policy.'); return; }
+    setLoading(true);
 
     await handleLogin(user, pass, setErr);
 
@@ -1261,6 +1265,7 @@ export default function LandingPage() {
           <div className={`border-t pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs ${dark ? 'border-white/6 text-gray-600' : 'border-gray-100 text-gray-400'}`}>
 
             <p>© {new Date().getFullYear()} RFID Attendance Portal. All rights reserved.</p>
+            <LegalLinks />
 
           </div>
 
@@ -1348,6 +1353,12 @@ export default function LandingPage() {
 
                 )}
 
+                <label className={`flex items-start gap-2.5 text-xs leading-relaxed cursor-pointer ${dark ? 'text-gray-400' : 'text-gray-500'}`}>
+                  <input type="checkbox" required checked={agreed} onChange={e => setAgreed(e.target.checked)} className="mt-0.5 h-4 w-4 flex-shrink-0 accent-sky-500" />
+                  <span>
+                    I agree to the <a href="/tos" target="_blank" rel="noreferrer" className="font-bold text-sky-500 underline">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noreferrer" className="font-bold text-sky-500 underline">Privacy Policy</a>.
+                  </span>
+                </label>
                 <button type="submit" disabled={loading}
 
                   className="w-full py-4 text-white font-bold rounded-2xl flex items-center justify-center gap-2 relative overflow-hidden group transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-60"
