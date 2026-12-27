@@ -37,6 +37,8 @@
     "evening": "Mayap a gabi"
   },
   "nav": {
+    "myClass": "My Class",
+    "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",

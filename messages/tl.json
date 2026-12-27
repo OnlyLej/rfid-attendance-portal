@@ -37,6 +37,8 @@
     "evening": "Magandang gabi"
   },
   "nav": {
+    "myClass": "My Class",
+    "attendanceEntry": "Manual Attendance",
     "users": "Mga User",
     "parentAlerts": "Alerto sa Magulang",
     "dashboard": "Dashboard",

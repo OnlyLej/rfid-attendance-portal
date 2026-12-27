@@ -25,6 +25,8 @@ const PAGE_TITLES = {
   '/progress':     'progress',
   '/parent-alerts':'nav.parentAlerts',
   '/users':        'nav.users',
+  '/my-class':     'nav.myClass',
+  '/attendance-entry': 'nav.attendanceEntry',
 };
 
 function getGreeting(t) {

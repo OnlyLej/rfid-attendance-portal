@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import {
+import { ClipboardCheck,
   LayoutDashboard, Users, BarChart3,
   RadioTower, User, CalendarDays,
   GraduationCap, ClipboardList, TrendingUp,
@@ -21,6 +21,7 @@ const TEACHER_SECTIONS = {
     { id: 'dashboard',  labelKey: 'dashboard',   icon: LayoutDashboard, color: '#0ea5e9', href: '/dashboard',  matchExact: true  },
     { id: 'classroom',  labelKey: 'classroom',   icon: GraduationCap,   color: '#0ea5e9', href: '/classroom',  matchExact: false },
     { id: 'students',   labelKey: 'students',    icon: Users,           color: '#0ea5e9', href: '/students',   matchExact: false },
+    { id: 'my-class',   labelKey: 'myClass',     icon: UsersRound,      color: '#0ea5e9', href: '/my-class',   matchExact: false },
     { id: 'logs',       labelKey: 'logs',        icon: ClipboardList,   color: '#0ea5e9', href: '/logs',       matchExact: false },
     { id: 'reports',    labelKey: 'reports',     icon: BarChart3,       color: '#0ea5e9', href: '/reports',    matchExact: false },
     { id: 'alerts',     labelKey: 'alerts',      icon: AlertTriangle,   color: '#0ea5e9', href: '/alerts',     matchExact: false },
@@ -33,6 +34,7 @@ const TEACHER_SECTIONS = {
 
 const ADMIN_SECTIONS = {
   main: [
+    { id: 'attendance-entry', labelKey: 'attendanceEntry', icon: ClipboardCheck, color: '#0ea5e9', href: '/attendance-entry', matchExact: false },
     { id: 'users', labelKey: 'users', icon: UsersRound, color: '#0ea5e9', href: '/users', matchExact: false },
     { id: 'parent-alerts', labelKey: 'parentAlerts', icon: BellRing,  color: '#0ea5e9', href: '/parent-alerts', matchExact: false },
   ],

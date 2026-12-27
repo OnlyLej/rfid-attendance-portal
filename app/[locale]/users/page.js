@@ -7,8 +7,9 @@ import { useIsMobile, useDarkMode, useSidebarCollapse } from '../../_lib/usePage
 import PageShell from '../../_components/PageShell';
 import { Card, EmptyState, Skeleton } from '../../_components/ui';
 import DeleteData from '../../_components/DeleteData';
+import StudentsAdmin from '../../_components/StudentsAdmin';
 
-const BLANK = { username: '', fullName: '', password: '', userType: 'parent', studentIds: [], assignedClasses: [] };
+const BLANK = { username: '', fullName: '', password: '', userType: 'parent', studentIds: [], assignedClasses: [], advisoryClasses: [] };
 
 async function api(body) {
   const headers = { 'X-Session-Token': sessionStorage.getItem('sessionToken'), 'Content-Type': 'application/json' };
@@ -82,6 +83,7 @@ function UsersAdmin() {
       ...form,
       studentIds: form.userType === 'parent' ? form.studentIds : [],
       assignedClasses: form.userType === 'teacher' ? form.assignedClasses : [],
+      advisoryClasses: form.userType === 'teacher' ? form.advisoryClasses : [],
     };
     if (!user.password) delete user.password;
     send({ action: 'portalSaveUser', isNew, user });
@@ -121,9 +123,14 @@ function UsersAdmin() {
       </div>
       <div className="flex gap-2 mb-4">
         <button onClick={() => setTab('users')} className={chip(tab === 'users')}>Accounts</button>
+        <button onClick={() => { setForm(null); setTab('students'); }} className={chip(tab === 'students')}>Students</button>
         <button onClick={() => { setForm(null); setTab('delete'); }} className={chip(tab === 'delete')}>Delete data</button>
       </div>
       {error && <p className="mb-3 text-sm font-semibold text-rose-500">{error}</p>}
+
+      {tab === 'students' && (
+        <StudentsAdmin darkMode={darkMode} input={input} chip={chip} onSessionError={handleLogout} onSaved={load} />
+      )}
 
       {tab === 'delete' && (
         <DeleteData data={data} darkMode={darkMode} input={input} chip={chip} saving={saving}
@@ -151,13 +158,24 @@ function UsersAdmin() {
             </div>
 
             {form.userType === 'teacher' ? (
-              <div>
-                <p className={`text-xs mb-2 ${muted}`}>Assigned classes (none = all)</p>
-                <div className="flex flex-wrap gap-2">
-                  {data.classes.map(c => (
-                    <button type="button" key={c} className={chip(form.assignedClasses.includes(c))}
-                      onClick={() => toggle('assignedClasses', c)}>{c}</button>
-                  ))}
+              <div className="space-y-3">
+                <div>
+                  <p className={`text-xs mb-2 ${muted}`}>Can view logs of (none = all)</p>
+                  <div className="flex flex-wrap gap-2">
+                    {data.classes.map(c => (
+                      <button type="button" key={c} className={chip(form.assignedClasses.includes(c))}
+                        onClick={() => toggle('assignedClasses', c)}>{c}</button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className={`text-xs mb-2 ${muted}`}>Adviser of (can add and edit these students)</p>
+                  <div className="flex flex-wrap gap-2">
+                    {data.classes.map(c => (
+                      <button type="button" key={c} className={chip(form.advisoryClasses.includes(c))}
+                        onClick={() => toggle('advisoryClasses', c)}>{c}</button>
+                    ))}
+                  </div>
                 </div>
               </div>
             ) : (
