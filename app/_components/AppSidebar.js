@@ -21,6 +21,7 @@ const TEACHER_SECTIONS = {
     { id: 'dashboard',  labelKey: 'dashboard',   icon: LayoutDashboard, color: '#0ea5e9', href: '/dashboard',  matchExact: true  },
     { id: 'classroom',  labelKey: 'classroom',   icon: GraduationCap,   color: '#0ea5e9', href: '/classroom',  matchExact: false },
     { id: 'students',   labelKey: 'students',    icon: Users,           color: '#0ea5e9', href: '/students',   matchExact: false },
+    { id: 'my-class',   labelKey: 'myClass',     icon: UsersRound,      color: '#0ea5e9', href: '/my-class',   matchExact: false },
     { id: 'logs',       labelKey: 'logs',        icon: ClipboardList,   color: '#0ea5e9', href: '/logs',       matchExact: false },
     { id: 'reports',    labelKey: 'reports',     icon: BarChart3,       color: '#0ea5e9', href: '/reports',    matchExact: false },
     { id: 'alerts',     labelKey: 'alerts',      icon: AlertTriangle,   color: '#0ea5e9', href: '/alerts',     matchExact: false },

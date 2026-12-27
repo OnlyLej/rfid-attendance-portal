@@ -37,6 +37,7 @@
     "evening": "Marhay na banggi"
   },
   "nav": {
+    "myClass": "My Class",
     "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",

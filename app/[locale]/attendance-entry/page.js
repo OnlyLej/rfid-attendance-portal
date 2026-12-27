@@ -25,7 +25,8 @@ function AttendanceEntry() {
   const [sidebarCollapsed, toggleSidebar] = useSidebarCollapse();
 
   const [students, setStudents] = useState([]);
-  const [selected, setSelected] = useState([]); // student IDs
+  const [list, setList] = useState([]); // waiting for Save: { key, studentId, time, status }
+  const [queue, setQueue] = useState([]); // waiting to upload
   const [search, setSearch] = useState('');
   const [pasted, setPasted] = useState('');
   const [status, setStatus] = useState('auto');
@@ -36,10 +37,13 @@ function AttendanceEntry() {
   const [nfc, setNfc] = useState(false);
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const stopScan = useRef(null);
   const onCard = useRef(() => {});
   const lastTap = useRef({});
+  const queueRef = useRef([]);
+  const busy = useRef(false);
+  const retry = useRef(null);
+  const storeKey = useRef('manualQueue');
 
   const say = (text, ok = false) => setMessages(m => [{ text, ok, id: Math.random() }, ...m].slice(0, 30));
   const fail = message => (message?.includes('Session') ? handleLogout() : say(message || 'Something went wrong'));
@@ -63,38 +67,75 @@ function AttendanceEntry() {
     return () => stopScan.current?.abort();
   }, [load]);
 
-  const add = ids => setSelected(s => [...new Set([...s, ...ids])]);
   const byId = id => students.find(s => s.studentId === id);
 
-  const save = async ids => {
-    if (!ids.length) return;
-    setSaving(true);
-    try {
-      const out = await api({
-        action: 'portalMarkAttendance', studentIds: ids, status, notify,
-        time: time ? Math.floor(new Date(time).getTime() / 1000) : '',
-      });
-      if (!out.success) return fail(out.message);
-      out.results.forEach(r => say(`${r.name || r.studentId}: ${r.saved ? r.status : r.note}`, r.saved));
-      setSelected(s => s.filter(id => !out.results.some(r => r.studentId === id)));
-    } catch {
-      say('Could not reach the server. Check the Logs before saving again.');
-    } finally {
-      setSaving(false);
-    }
+  // Uploads run one at a time in the background, so tapping never waits for the server.
+  // The queue is kept on the phone until the server confirms each entry.
+  const updateQueue = next => {
+    queueRef.current = next;
+    setQueue(next);
+    try { localStorage.setItem(storeKey.current, JSON.stringify(next)); } catch {}
   };
+
+  const flush = async () => {
+    clearTimeout(retry.current);
+    if (busy.current || !queueRef.current.length) return;
+    busy.current = true;
+    let failed = false;
+    try {
+      const out = await api({ action: 'portalMarkAttendance', entries: queueRef.current.slice(0, 100) });
+      if (out.success) {
+        out.results.forEach(r => say(`${r.name || r.studentId}: ${r.saved ? `${r.status} saved` : r.note}`, r.saved));
+        const done = new Set(out.results.map(r => r.key));
+        updateQueue(queueRef.current.filter(e => !done.has(e.key)));
+      } else {
+        failed = true;
+        fail(out.message);
+      }
+    } catch {
+      failed = true;
+      say('No connection. Will try again.');
+    }
+    busy.current = false;
+    if (queueRef.current.length) retry.current = setTimeout(flush, failed ? 8000 : 0);
+  };
+
+  // The time is taken here, at the tap or when added to the list, not when uploaded
+  const entry = studentId => ({
+    key: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    studentId,
+    status,
+    time: Math.floor((time ? new Date(time).getTime() : Date.now()) / 1000),
+  });
+
+  const upload = entries => {
+    updateQueue([...queueRef.current, ...entries.map(e => ({ ...e, notify }))]);
+    flush();
+  };
+
+  const add = ids => setList(l => [...l, ...[...new Set(ids)].filter(id => !l.some(e => e.studentId === id)).map(entry)]);
+  const nextStatus = { auto: 'IN', IN: 'OUT', OUT: 'auto' };
+  const clock = t => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+
+  useEffect(() => {
+    storeKey.current = `manualQueue:${sessionStorage.getItem('username') || ''}`;
+    try { updateQueue(JSON.parse(localStorage.getItem(storeKey.current)) || []); } catch {}
+    flush();
+    return () => clearTimeout(retry.current);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Kept in a ref so the NFC listener always uses the current settings
   onCard.current = serial => {
     // Ignore repeat reads while a card is still held against the phone
-    if (Date.now() - lastTap.current[serial] < 5000) return;
+    if (Date.now() - lastTap.current[serial] < 3000) return;
     lastTap.current[serial] = Date.now();
     const student = students.find(s => cardKey(s.cardUID) && cardKey(s.cardUID) === cardKey(serial));
     if (!student) return say(`Card ${serial || '(no number)'} is not registered`);
     navigator.vibrate?.(100);
-    if (instant) return save([student.studentId]);
-    add([student.studentId]);
-    say(`${student.name} added`, true);
+    const tap = entry(student.studentId);
+    if (instant) upload([tap]);
+    else setList(l => [...l, tap]);
+    say(`${student.name} tapped ${clock(tap.time)}`, true);
   };
 
   const toggleScan = async () => {
@@ -188,8 +229,8 @@ function AttendanceEntry() {
         </div>
         {matches.slice(0, 20).map(s => (
           <label key={s.studentId} className={`flex items-center gap-2 text-sm ${text}`}>
-            <input type="checkbox" checked={selected.includes(s.studentId)}
-              onChange={() => selected.includes(s.studentId) ? setSelected(selected.filter(id => id !== s.studentId)) : add([s.studentId])} />
+            <input type="checkbox" checked={list.some(e => e.studentId === s.studentId)}
+              onChange={() => list.some(e => e.studentId === s.studentId) ? setList(list.filter(e => e.studentId !== s.studentId)) : add([s.studentId])} />
             {s.name} <span className={muted}>{s.studentId} · {s.class}</span>
           </label>
         ))}
@@ -209,20 +250,24 @@ function AttendanceEntry() {
       </Card>
 
       <Card darkMode={darkMode} className="p-4 mb-3 space-y-3">
-        <p className={`text-sm font-black ${text}`}>Selected: {selected.length}</p>
-        <div className="flex flex-wrap gap-2">
-          {selected.map(id => (
-            <button key={id} className={chip(true)} onClick={() => setSelected(selected.filter(x => x !== id))}>
-              {byId(id)?.name || id} ✕
+        <p className={`text-sm font-black ${text}`}>List: {list.length}</p>
+        {list.map(e => (
+          <div key={e.key} className={`flex items-center gap-2 text-sm ${text}`}>
+            <span className="flex-1 min-w-0 truncate">{byId(e.studentId)?.name || e.studentId}</span>
+            <span className={`text-xs ${muted}`}>{clock(e.time)}</span>
+            <button className={chip(true)} onClick={() => setList(list.map(x => x.key === e.key ? { ...x, status: nextStatus[x.status] } : x))}>
+              {e.status === 'auto' ? 'Auto' : e.status}
             </button>
-          ))}
-        </div>
+            <button aria-label="Remove" className={chip(false)} onClick={() => setList(list.filter(x => x.key !== e.key))}>✕</button>
+          </div>
+        ))}
         <div className="flex gap-2">
-          <button onClick={() => save(selected)} disabled={saving || !selected.length} className={`${button} bg-emerald-600`}>
-            {saving ? 'Saving…' : 'Save attendance'}
+          <button onClick={() => { upload(list); setList([]); }} disabled={!list.length} className={`${button} bg-emerald-600`}>
+            Save attendance
           </button>
-          {!!selected.length && <button onClick={() => setSelected([])} className={`${button} bg-gray-500`}>Clear</button>}
+          {!!list.length && <button onClick={() => setList([])} className={`${button} bg-gray-500`}>Clear</button>}
         </div>
+        {!!queue.length && <p className="text-xs font-bold text-amber-500">Uploading {queue.length}… keep this page open</p>}
       </Card>
 
       <ul aria-live="polite" className="space-y-1">

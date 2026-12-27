@@ -37,6 +37,7 @@
     "evening": "Naragsak a rabii"
   },
   "nav": {
+    "myClass": "My Class",
     "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",
