@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import {
+import { ClipboardCheck,
   LayoutDashboard, Users, BarChart3,
   RadioTower, User, CalendarDays,
   GraduationCap, ClipboardList, TrendingUp,
@@ -33,6 +33,7 @@ const TEACHER_SECTIONS = {
 
 const ADMIN_SECTIONS = {
   main: [
+    { id: 'attendance-entry', labelKey: 'attendanceEntry', icon: ClipboardCheck, color: '#0ea5e9', href: '/attendance-entry', matchExact: false },
     { id: 'users', labelKey: 'users', icon: UsersRound, color: '#0ea5e9', href: '/users', matchExact: false },
     { id: 'parent-alerts', labelKey: 'parentAlerts', icon: BellRing,  color: '#0ea5e9', href: '/parent-alerts', matchExact: false },
   ],

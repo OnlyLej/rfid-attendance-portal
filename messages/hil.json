@@ -37,6 +37,7 @@
     "evening": "Maayong gab-i"
   },
   "nav": {
+    "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",

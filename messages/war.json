@@ -37,6 +37,7 @@
     "evening": "Maupay nga gab-i"
   },
   "nav": {
+    "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",

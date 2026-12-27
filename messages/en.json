@@ -37,6 +37,7 @@
     "evening": "Good evening"
   },
   "nav": {
+    "attendanceEntry": "Manual Attendance",
     "users": "Users",
     "parentAlerts": "Parent Alerts",
     "dashboard": "Dashboard",
