@@ -1,37 +1,41 @@
-// FILE: pages/api/proxy.js
-import { workerHeaders } from '../../lib/worker';
+import createMiddleware from 'next-intl/middleware';
+import { NextResponse } from 'next/server';
+import { get } from '@vercel/edge-config';
+import { localeCodes, defaultLocale } from './app/_lib/locales';
 
-export default async function handler(req, res) {
-  if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ success: false, message: 'Method not allowed' });
-  const token = req.headers['x-session-token'];
+const intlMiddleware = createMiddleware({
+  locales: localeCodes,
+  defaultLocale,
+  localePrefix: 'always',
+});
 
+export default async function middleware(request) {
+  // Check maintenance mode from Edge Config
   try {
-    const url = new URL(process.env.WORKER_API_URL);
-    const options = { method: req.method, headers: workerHeaders(req, token ? { 'X-Session-Token': token } : {}) };
-
-    if (req.method === 'POST') {
-      const body = { ...req.body };
-      if (body.action !== 'logout') {
-        if (!token) return res.status(401).json({ success: false, message: 'No session token provided' });
-        body.sessionToken = token;
+    const maintenanceMode = await get('maintenanceMode');
+    if (maintenanceMode === true) {
+      // Allow access to maintenance page itself
+      if (request.nextUrl.pathname.includes('/maintenance')) {
+        return intlMiddleware(request);
       }
-      options.headers['Content-Type'] = 'application/json';
-      options.body = JSON.stringify(body);
-    } else {
-      if (!token && req.query.action !== 'getPublicLiveStats') {
-        return res.status(401).json({ success: false, message: 'No session token provided' });
-      }
-      for (const [key, value] of Object.entries(req.query)) {
-        if (value && key !== 'sessionToken') url.searchParams.set(key, String(value));
-      }
+      // Store original URL before redirecting to maintenance
+      const response = NextResponse.redirect(new URL(`/${defaultLocale}/maintenance`, request.url));
+      response.cookies.set('preMaintenanceUrl', request.nextUrl.pathname, {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        maxAge: 60 * 60 * 24 // 24 hours
+      });
+      return response;
     }
-
-    const response = await fetch(url, options);
-    const data = await response.json();
-    const expired = !data.success && data.message?.includes('Session');
-    return res.status(expired ? 401 : response.status).json(data);
   } catch (error) {
-    console.error('Proxy error:', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    // Edge Config might not be available in development, continue normally
+    console.log('Edge Config not available, skipping maintenance check');
   }
+
+  return intlMiddleware(request);
 }
+
+export const config = {
+  matcher: ['/((?!api|_next|_vercel|maintenance|.*\\..*).*)'],
+};

@@ -1,85 +1,37 @@
-// ============================================
 // FILE: pages/api/proxy.js
-// ============================================
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET,OPTIONS,POST');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'X-CSRF-Token, X-Requested-With, Accept, Content-Type, X-Session-Token'
-  );
-  if (req.method === 'OPTIONS') {
-    res.status(200).end();
-    return;
-  }
+import { workerHeaders } from '../../lib/worker';
 
-  const GOOGLE_SCRIPT_URL = process.env.GOOGLE_APPS_SCRIPT_URL;
+export default async function handler(req, res) {
+  if (!['GET', 'POST'].includes(req.method)) return res.status(405).json({ success: false, message: 'Method not allowed' });
+  const token = req.headers['x-session-token'];
 
   try {
+    const url = new URL(process.env.WORKER_API_URL);
+    const options = { method: req.method, headers: workerHeaders(req, token ? { 'X-Session-Token': token } : {}) };
+
     if (req.method === 'POST') {
-      // For POST requests (logout, etc.) — forward as POST to doPost
-      // No session token required for logout (it's in the body)
-      const body = req.body;
-
-      // For non-logout POST actions, still validate session token
+      const body = { ...req.body };
       if (body.action !== 'logout') {
-        const sessionToken = req.headers['x-session-token'];
-        if (!sessionToken) {
-          return res.status(401).json({ success: false, message: 'No session token provided' });
-        }
-        body.sessionToken = sessionToken;
+        if (!token) return res.status(401).json({ success: false, message: 'No session token provided' });
+        body.sessionToken = token;
       }
-
-      const response = await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        redirect: 'follow',
-      });
-
-      const data = await response.json();
-      return res.status(200).json(data);
-    }
-
-    // GET requests
-    const { action, ...params } = req.query;
-    
-    // Public endpoints that don't require authentication
-    if (action === 'getPublicLiveStats') {
-      let url = `${GOOGLE_SCRIPT_URL}?action=${action}`;
-      Object.keys(params).forEach(key => {
-        if (params[key]) {
-          url += `&${key}=${encodeURIComponent(params[key])}`;
-        }
-      });
-      const response = await fetch(url);
-      const data = await response.json();
-      return res.status(200).json(data);
-    }
-    
-    const sessionToken = req.headers['x-session-token'];
-    if (!sessionToken) {
-      return res.status(401).json({ success: false, message: 'No session token provided' });
-    }
-
-    let url = `${GOOGLE_SCRIPT_URL}?action=${action}&sessionToken=${sessionToken}`;
-    Object.keys(params).forEach(key => {
-      if (params[key] && key !== 'sessionToken') {
-        url += `&${key}=${encodeURIComponent(params[key])}`;
+      options.headers['Content-Type'] = 'application/json';
+      options.body = JSON.stringify(body);
+    } else {
+      if (!token && req.query.action !== 'getPublicLiveStats') {
+        return res.status(401).json({ success: false, message: 'No session token provided' });
       }
-    });
+      for (const [key, value] of Object.entries(req.query)) {
+        if (value && key !== 'sessionToken') url.searchParams.set(key, String(value));
+      }
+    }
 
-    const response = await fetch(url);
+    const response = await fetch(url, options);
     const data = await response.json();
-
-    if (!data.success && data.message && data.message.includes('Session')) {
-      return res.status(401).json(data);
-    }
-
-    res.status(200).json(data);
+    const expired = !data.success && data.message?.includes('Session');
+    return res.status(expired ? 401 : response.status).json(data);
   } catch (error) {
-    console.error('Proxy error:', error);
-    res.status(500).json({ success: false, message: 'Internal server error' });
+    console.error('Proxy error:', error.message);
+    return res.status(500).json({ success: false, message: 'Internal server error' });
   }
 }
