@@ -261,8 +261,10 @@ export default function ClassroomMonitorTab({
     return { ...t, rate: t.total > 0 ? Math.round((t.in / t.total) * 100) : 0 };
   }, [classStats]);
 
-  const liveIn    = live?.present ?? overallStats.in;
-  const liveTotal = live?.total   ?? overallStats.total;
+  const liveIn    = live?.inNow  ?? overallStats.in;
+  const liveOut   = live?.outNow ?? overallStats.out;
+  const liveTotal = live?.total  ?? overallStats.total;
+  const liveNoLog = live?.inNow != null ? Math.max(0, liveTotal - liveIn - liveOut) : overallStats['no-log'];
   const liveRate  = liveTotal > 0 ? Math.round((liveIn / liveTotal) * 100) : overallStats.rate;
 
   const statusCfg = useMemo(() => ({
@@ -309,8 +311,8 @@ export default function ClassroomMonitorTab({
           <div className="flex items-center gap-5 flex-wrap">
             {[
               { label: t('classroom.present'), value: liveIn,        color: 'text-emerald-500' },
-              { label: t('classroom.outLabel'),     value: overallStats.out,       color: 'text-rose-500'    },
-              { label: t('classroom.absentLabel'),  value: overallStats['no-log'], color: darkMode ? 'text-gray-400' : 'text-gray-500' },
+              { label: t('classroom.outLabel'),     value: liveOut,       color: 'text-rose-500'    },
+              { label: t('classroom.absentLabel'),  value: liveNoLog, color: darkMode ? 'text-gray-400' : 'text-gray-500' },
             ].map((s, i) => (
               <div key={i} className="text-center">
                 {loading ? <Skeleton darkMode={darkMode} className="h-7 w-8 rounded mx-auto" /> : (

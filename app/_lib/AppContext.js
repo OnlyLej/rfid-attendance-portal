@@ -222,7 +222,7 @@ export function AppProvider({ children }) {
     const id = setInterval(tick, 60000);
     document.addEventListener('visibilitychange', tick);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
-  }, [authenticated, pollLive]);
+  }, [authenticated, pollLive, logs]); // logs: poll again right after a data refresh
 
   // ── Clear all data (used on logout) ──────────────────────────────────────
   const clearData = useCallback(() => {
@@ -282,6 +282,7 @@ export function AppProvider({ children }) {
       handleLogin, handleLogout,
       // data
       logs, students, classes, stats, weeklyData,
+      live,        // today's counts, polled every 60s
       loading, dataLoaded,
       fetchData,   // call this from the refresh button
     }}>
