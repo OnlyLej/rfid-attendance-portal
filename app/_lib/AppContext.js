@@ -149,14 +149,12 @@ export function AppProvider({ children }) {
     setLoading(true);
     try {
       const startDate = new Date();
-      startDate.setDate(startDate.getDate() - 180);
+      startDate.setDate(startDate.getDate() - 30);
       const startStr = startDate.toLocaleDateString('en-CA', { timeZone: PH_TZ });
       const endStr   = getPhTodayStr();
 
       const data = await secureApiCall('getDashboardStats', { startDate: startStr, endDate: endStr });
       if (!data.success) return;
-
-      const currentUserType = sessionStorage.getItem('userType');
 
       const sortedLogs = (data.logs || []).sort((a, b) => {
         const da = parsePhTimestamp(a.timestamp);
@@ -169,17 +167,7 @@ export function AppProvider({ children }) {
       setStats(data.stats || { totalStudents: 0, presentToday: 0, absentToday: 0, attendanceRate: 0 });
       setWeeklyData(calculateWeeklyData(sortedLogs, data.students || []));
 
-      if (currentUserType === 'teacher') {
-        try {
-          const cd = await secureApiCall('getClasses');
-          if (cd.success) setClasses(cd.classes || []);
-          else throw new Error('no classes');
-        } catch {
-          setClasses([...new Set((data.students || []).map(s => s.class))].filter(Boolean));
-        }
-      } else {
-        setClasses([...new Set((data.students || []).map(s => s.class))].filter(Boolean));
-      }
+      setClasses([...new Set((data.students || []).map(s => s.class))].filter(Boolean));
 
       setDataLoaded(true);
     } catch (err) {
@@ -219,7 +207,7 @@ export function AppProvider({ children }) {
       busy = false;
     };
     tick();
-    const id = setInterval(tick, 60000);
+    const id = setInterval(tick, 300000);
     document.addEventListener('visibilitychange', tick);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
   }, [authenticated, pollLive, logs]); // logs: poll again right after a data refresh
